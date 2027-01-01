@@ -1,0 +1,51 @@
+﻿product_code,category,pro_name,pro_price,pro_description,size,color,stock,image_1
+MEN001,Men,Classic Cotton Crew T-Shirt,599.00,Regular-fit cotton crew-neck T-shirt,S,Black,28,MEN001-1.png
+MEN002,Men,Oxford Casual Shirt,1099.00,Button-down Oxford shirt for everyday wear,M,White,11,MEN002-1.png
+MEN003,Men,Slim Fit Chinos,1299.00,Stretch cotton slim-fit chinos,34,Olive,8,MEN003-1.png
+MEN004,Men,Lightweight Zip Hoodie,1499.00,Soft fleece zip hoodie for daily layering,XXL,Grey,31,MEN004-1.png
+MEN005,Men,Textured Polo T-Shirt,899.00,Textured pique polo with ribbed collar,S,Navy,16,MEN005-1.png
+MEN006,Men,Relaxed Denim Jeans,1599.00,Mid-wash relaxed-fit denim jeans,32,Black,15,MEN006-1.png
+MEN007,Men,Linen Blend Shirt,1399.00,Breathable linen-blend shirt,L,Ecru,15,MEN007-1.png
+MEN008,Men,Athletic Track Pants,999.00,Tapered track pants with elastic waist,XXL,Charcoal,12,MEN008-1.png
+MEN009,Men,Printed Casual Shirt,1199.00,Short-sleeve printed shirt for casual outings,S,Blue Print,31,MEN009-1.png
+MEN010,Men,Classic Bomber Jacket,2199.00,Lightweight bomber jacket with front zip,M,Olive,11,MEN010-1.png
+WOM001,Women,Everyday Cotton Kurti,899.00,Straight-fit cotton kurti for everyday wear,S,Blue,29,WOM001-1.png
+WOM002,Women,Floral Midi Dress,1499.00,Floral-print midi dress with a relaxed silhouette,M,Floral Pink,31,WOM002-1.png
+WOM003,Women,Ribbed Knit Top,699.00,Soft ribbed knit top with a clean neckline,L,Rose,25,WOM003-1.png
+WOM004,Women,High-Rise Wide Leg Trousers,1299.00,High-rise wide-leg trousers,34,Beige,10,WOM004-1.png
+WOM005,Women,Linen Blend Co-ord Set,1899.00,Matching breathable linen-blend top and trousers,S,Sage,26,WOM005-1.png
+WOM006,Women,Classic Denim Jacket,1799.00,Classic mid-wash denim jacket,M,Black,21,WOM006-1.png
+WOM007,Women,Pleated A-Line Skirt,999.00,Flowing pleated A-line skirt,L,Black,9,WOM007-1.png
+WOM008,Women,Printed Casual Blouse,899.00,Lightweight printed blouse with button front,XL,Blue Print,8,WOM008-1.png
+WOM009,Women,Cotton Palazzo Pants,799.00,Comfortable wide-leg cotton palazzo pants,S,Olive,10,WOM009-1.png
+WOM010,Women,Soft Knit Cardigan,1599.00,Button-front soft knit cardigan,M,Cream,14,WOM010-1.png
+KID001,Kids,Kids Graphic T-Shirt,399.00,Soft cotton graphic T-shirt for kids,2-3Y,Yellow,15,KID001-1.png
+KID002,Kids,Kids Denim Shorts,599.00,Comfortable elasticated denim shorts,4-5Y,Blue,24,KID002-1.png
+KID003,Kids,Kids Printed Hoodie,899.00,Warm printed hoodie for everyday play,6-7Y,Grey,27,KID003-1.png
+KID004,Kids,Kids Cotton Joggers,549.00,Soft cotton joggers with elastic waistband,8-9Y,Olive,8,KID004-1.png
+KID005,Kids,Kids Striped Polo,499.00,Striped short-sleeve polo T-shirt,2-3Y,Blue Stripe,25,KID005-1.png
+KID006,Kids,Kids Casual Shirt,699.00,Lightweight button-front casual shirt,4-5Y,Mint,14,KID006-1.png
+KID007,Kids,Kids Cotton Shorts Set,749.00,Matching cotton T-shirt and shorts set,6-7Y,Green,30,KID007-1.png
+KID008,Kids,Kids Sweatshirt,799.00,Fleece sweatshirt with ribbed cuffs,8-9Y,Grey,28,KID008-1.png
+KID009,Kids,Kids Casual Dress,899.00,Comfortable casual dress for everyday wear,2-3Y,Pink,30,KID009-1.png
+KID010,Kids,Kids Rain Jacket,1199.00,Lightweight water-resistant hooded jacket,4-5Y,Navy,25,KID010-1.png
+GIR001,Girls,Floral Cotton Frock,799.00,Floral cotton frock with gathered skirt,2-3Y,Pink,21,GIR001-1.png
+GIR002,Girls,Ruffle Sleeve Top,499.00,Cotton top with playful ruffle sleeves,4-5Y,White,15,GIR002-1.png
+GIR003,Girls,Printed Leggings,399.00,Stretch cotton printed leggings,6-7Y,Pink Print,22,GIR003-1.png
+GIR004,Girls,Party Wear Dress,1499.00,Occasion dress with layered skirt detail,8-9Y,Teal,26,GIR004-1.png
+GIR005,Girls,Girls Denim Dungaree,999.00,Adjustable-strap denim dungaree,2-3Y,Blue,16,GIR005-1.png
+GIR006,Girls,Cotton Kurti Set,1099.00,Printed cotton kurti with matching bottoms,4-5Y,Turquoise,33,GIR006-1.png
+GIR007,Girls,Tulle Party Skirt,699.00,Layered soft tulle skirt with elastic waist,6-7Y,Pink,35,GIR007-1.png
+GIR008,Girls,Girls Printed Co-ord,899.00,Matching printed top and shorts set,8-9Y,Mint,8,GIR008-1.png
+GIR009,Girls,Girls Knit Cardigan,799.00,Soft button-front cardigan for layering,2-3Y,Cream,32,GIR009-1.png
+GIR010,Girls,Embroidered Festive Frock,1399.00,Festive frock with delicate embroidered detail,4-5Y,Peach,33,GIR010-1.png
+SHO001,Shoes,Everyday Low-Top Sneakers,1499.00,Versatile low-top lace-up sneakers,6,White,13,SHO001-1.png
+SHO002,Shoes,Classic Running Shoes,1899.00,Lightweight mesh running shoes with cushioned sole,7,Grey,30,SHO002-1.png
+SHO003,Shoes,Casual Slip-On Shoes,1199.00,Easy slip-on shoes for everyday comfort,8,Navy,21,SHO003-1.png
+SHO004,Shoes,Canvas Lace-Up Shoes,999.00,Classic canvas lace-up shoes with rubber sole,9,White,18,SHO004-1.png
+SHO005,Shoes,Outdoor Trail Sneakers,2299.00,Grippy outdoor sneakers with durable upper,10,Grey,16,SHO005-1.png
+SHO006,Shoes,Minimal Leather-Look Loafers,1799.00,Smart casual loafers with a clean profile,6,Black,12,SHO006-1.png
+SHO007,Shoes,Kids Velcro Sneakers,899.00,Easy-fastening sneakers for everyday use,2,Blue,14,SHO007-1.png
+SHO008,Shoes,Girls Casual Ballerina Flats,799.00,Lightweight ballerina flats with rounded toe,3,Black,32,SHO008-1.png
+SHO009,Shoes,Comfort Sandals,899.00,Adjustable everyday sandals with cushioned footbed,9,Brown,18,SHO009-1.png
+SHO010,Shoes,High-Top Casual Sneakers,1699.00,High-top lace-up sneakers with padded collar,10,Black,11,SHO010-1.png

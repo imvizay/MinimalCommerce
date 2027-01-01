@@ -1,0 +1,78 @@
+.notFound {
+  min-height: 75vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background: #f8f8f6;
+  text-align: center;
+}
+
+.notFound__content {
+  max-width: 460px;
+}
+
+.notFound__icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9b8c6c;
+  background: #eeece6;
+  border-radius: 50%;
+}
+
+.notFound__code {
+  color: #999;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.notFound h1 {
+  margin: 14px 0;
+  color: #191919;
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: 600;
+  letter-spacing: -1.5px;
+}
+
+.notFound p {
+  color: #777;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 28px;
+}
+
+.notFound__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.notFound__actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 6px;
+  background: #191919;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.notFound__actions a {
+  color: #333;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.notFound__actions button:hover {
+  background: #333;
+}

@@ -1,240 +1,330 @@
-import React,{useEffect, useState} from "react";
-import "@/assets/css/cart/cart.css"; 
+
+import React, { useState } from "react";
+import "@/assets/css/cart/cart.css";
 
 import { useCart } from "@contexts/CartContext";
 import { useUserContext } from "@contexts/UserContext";
 import { useNavigate } from "react-router-dom";
+
 import LoginPromptModal from "@components/LoginPrompt";
-
-// razorpay script
 import { loadRazorPayScript } from "@utils/loadRazorpayScript";
-
-// tanstack query
 import { createOrder, verifyPayment } from "@services/api/payments/create_order";
-import { useMutation } from '@tanstack/react-query'
-
-// checkout session id
 import { getCheckoutId } from "@utils/checkoutId";
 
-import {LucideShoppingBag, ShoppingBag} from 'lucide-react'
+import {
+  ShoppingBag,
+  Trash2,
+  ArrowRight,
+  ShieldCheck,
+} from "lucide-react";
 
 function Cart() {
-  const [showLoginPrompt, setShowLoginPrompt] = useState(false)
+  const [showLoginPrompt, setShowLoginPrompt] = useState(false);
+  const [checkoutLoading, setCheckoutLoading] = useState(false);
 
-  const { user } = useUserContext()
-  const navigate = useNavigate()
-  const checkoutId = getCheckoutId()
+  const { user } = useUserContext();
+  const navigate = useNavigate();
 
-  const { 
+  const {
     cartLoading,
-    loading,
     cart,
-    updateQty, 
+    updateQty,
     removeFromCart,
-    setCart 
-  } = useCart()
+    setCart,
+  } = useCart();
 
-  const createOrderMutation = useMutation({
-    mutationFn: createOrder,
-    onSuccess: () => console.log("Order Created Successfully."),
-    onError: (err) => console.log("Order Creation Failed.",err.response.data)
-  })
+  const checkoutId = getCheckoutId();
 
+  const formatPrice = (amount) =>
+    `₹${Number(amount || 0).toLocaleString("en-IN")}`;
 
-  const total = cart.reduce((acc, item) => acc + item.pro_price * item.quantity, 0)
+  const subtotal = cart.reduce(
+    (total, item) =>
+      total + Number(item.pro_price) * item.quantity,
+    0
+  );
 
-  if (cartLoading) return <div>Cart loading...</div>
-
-  console.log("CART",cart)
-  
-  if (!cart || cart.length === 0) {
-     return (
-       <div className="cart-empty-container">
-         
-         <div className="cart-empty-card">
-           <span><LucideShoppingBag/></span>
-           <h2>Your Cart is Empty</h2>
-           <p>Looks like you haven't added anything yet.</p>
- 
-           <button className="cart-empty-btn" onClick={() => (window.location.href = "/")}  >
-             Browse Products
-           </button>
-         </div>
-       </div>
-     )
-   }
-   
- 
-  // Checkout 
+  // CHECKOUT
   const handleCheckout = async () => {
+    if (!user) {
+      setShowLoginPrompt(true);
+      return;
+    }
+
+    if (checkoutLoading) return;
+
+    setCheckoutLoading(true);
 
     try {
-      // Ensure user is logged in
-      if (!user) {
-        setShowLoginPrompt(true)
-        return
-      }
-
-      // Load Razorpay SDK dynamically
-      const isLoaded = await loadRazorPayScript()
+      const isLoaded = await loadRazorPayScript();
 
       if (!isLoaded) {
-        console.error("Razorpay SDK failed to load")
-        alert("Payment service unavailable. Try again later.")
-        return
+        throw new Error("Payment service is currently unavailable.");
       }
 
-      // Create order from backend
-      const order = await createOrderMutation.mutateAsync({
-        checkout_id: checkoutId
-      })
+      const order = await createOrder({
+        checkout_id: checkoutId,
+      });
 
-      // Critical safety check
       if (!order?.razorpay_order_id) {
-        console.error("Invalid order response:", order)
-        alert("Order creation failed. Please try again.")
-        return
+        throw new Error("Unable to create payment order.");
       }
 
-      console.log("Backend Order:", order)
-
-      // Configure Razorpay
       const options = {
-        key: 'rzp_test_Sh4FpWrz5ZqxWj',
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
         order_id: order.razorpay_order_id,
         amount: order.amount,
         currency: order.currency,
 
-        name: "Minimal Commerce",
+        name: "MinimalCommerce",
         description: "Order Payment",
 
-        // Prefill user details
         prefill: {
-          name: user?.email?.split('@')[0] || "User",
-          contact: user?.contact || ""
+          name: user?.email?.split("@")[0] || "User",
+          contact: user?.contact || "",
         },
 
-        retry: { enabled: true },
-
-        readonly: {
-          email: true,
-          contact: true
+        retry: {
+          enabled: true,
         },
 
-        /**
-         * Payment success handler
-         * Called when user completes payment
-        */
-        handler: async function (response) {
+        handler: async (response) => {
           try {
-            console.log("Razorpay Response:", response)
+            const verification = await verifyPayment(response);
 
-            await verifyPayment(response)
+            // Only clear cart after backend confirms payment.
+            if (
+              !verification?.success ||
+              verification?.payment_status !== "paid"
+            ) {
+              throw new Error("Payment verification was unsuccessful.");
+            }
 
-            // Clean up client state after success
-            localStorage.removeItem('mc-checkoutId')
-            localStorage.removeItem('cart')
+            localStorage.removeItem("mc-checkoutId");
+            localStorage.removeItem("cart");
 
-            setCart([])
+            setCart([]);
 
-            alert("Payment Successful")
-
-          } catch (err) {
-            console.error("Payment verification failed:", err)
-            alert("Payment verification failed. Contact support.")
+            navigate("/my-orders");
+          } catch (error) {
+            console.error("Payment verification failed:", error);
+            alert(
+              "Payment verification is pending. Please check your order status or contact support."
+            );
           }
-        }
-      }
+        },
+      };
 
-      // Open Razorpay UI
-      const rz = new window.Razorpay(options)
+      const razorpay = new window.Razorpay(options);
 
-      // Payment failure handler
-      rz.on('payment.failed', (response) => {
-        console.error("Payment Failed:", response)
-        alert("Payment failed. Please try again.")
-      })
+      razorpay.on("payment.failed", (response) => {
+        console.error("Payment failed:", response);
+        alert("Payment failed. Please try again.");
+      });
 
-      rz.open()
+      razorpay.open();
 
-    } catch (err) {
-      console.error("Checkout error:", err)
-      alert("Something went wrong during checkout.")
+    } catch (error) {
+      console.error("Checkout error:", error);
+      alert(
+        error?.response?.data?.detail ||
+        error.message ||
+        "Unable to proceed with checkout."
+      );
+    } finally {
+      setCheckoutLoading(false);
     }
+  };
+
+  // LOADING
+  if (cartLoading) {
+    return (
+      <div className="cartLoading">
+        <div className="cartSpinner" />
+        <p>Loading your shopping bag...</p>
+      </div>
+    );
   }
-    
+
+  // EMPTY CART
+  if (!cart || cart.length === 0) {
+    return (
+      <main className="cartEmpty">
+        <div className="cartEmptyContent">
+          <ShoppingBag size={42} strokeWidth={1.3} />
+
+          <h2>Your shopping bag is empty</h2>
+
+          <p>
+            Discover something you love and add it to your collection.
+          </p>
+
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+          >
+            Explore Products
+            <ArrowRight size={16} />
+          </button>
+        </div>
+      </main>
+    );
+  }
+
   return (
-    <div className="cartWrapper">
+    <main className="cartPage">
 
-    {/* If User Not Logged in overlay this  */}
-       {showLoginPrompt &&  <LoginPromptModal onClose={setShowLoginPrompt}/>}
+      {showLoginPrompt && (
+        <LoginPromptModal
+          onClose={() => setShowLoginPrompt(false)}
+        />
+      )}
 
-      {/* LEFT - ITEMS */}
-      <div className="cartItems">
-        {cart.map(item => (
-          <div key={item.id} className="cartCard">
+      {/* PAGE HEADER */}
+      <header className="cartPageHeader">
+        <div>
+          <span className="cartEyebrow">YOUR SELECTION</span>
+          <h1>Shopping Bag</h1>
+          <p>
+            {cart.length} {cart.length === 1 ? "item" : "items"} in your bag
+          </p>
+        </div>
+      </header>
 
-            <img src={item.preview_image || item.images?.[0]?.image} />
+      <div className="cartLayout">
 
-            <div className="cartDetails">
-              <h3>{item.product_name || item.pro_name}</h3>
-              <p className="price">₹{item.pro_price}</p>
+        {/* CART ITEMS */}
+        <section className="cartItems">
 
-              <div className="cartActions">
+          <div className="cartSectionHeader">
+            <h2>Cart Items</h2>
+            <span>{cart.length} Items</span>
+          </div>
 
-                {/* Quantity */}
-                <div className="qtyControl">
-                  <button disabled={item.quantity <= 1} onClick={() => updateQty(item.id, -1)}>-</button>
-                  <span>{item.quantity}</span>
-                  <button disabled={item.quantity >= 10} onClick={() => updateQty(item.id,1)}>+</button>
+          {cart.map((item) => {
+            const image =
+              item.preview_image || item.images?.[0]?.image;
+
+            return (
+              <article className="cartCard" key={item.id}>
+
+                <img
+                  className="cartProductImage"
+                  src={image || "/placeholder-product.png"}
+                  alt={item.product_name || item.pro_name}
+                />
+
+                <div className="cartDetails">
+
+                  <div className="cartProductInfo">
+                    <span className="cartCategory">
+                      {item.category?.name || "Collection"}
+                    </span>
+
+                    <h3>
+                      {item.product_name || item.pro_name}
+                    </h3>
+
+                    <p className="cartItemPrice">
+                      {formatPrice(item.pro_price)}
+                    </p>
+                  </div>
+
+                  <div className="cartItemActions">
+
+                    {/* QUANTITY */}
+                    <div className="qtyControl">
+                      <button
+                        type="button"
+                        disabled={item.quantity <= 1}
+                        onClick={() => updateQty(item.id, -1)}
+                        aria-label="Decrease quantity"
+                      >
+                        −
+                      </button>
+
+                      <span>{item.quantity}</span>
+
+                      <button
+                        type="button"
+                        disabled={item.quantity >= 10}
+                        onClick={() => updateQty(item.id, 1)}
+                        aria-label="Increase quantity"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    {/* REMOVE */}
+                    <button
+                      type="button"
+                      className="removeBtn"
+                      onClick={() => removeFromCart(item.id)}
+                    >
+                      <Trash2 size={14} />
+                      Remove
+                    </button>
+
+                  </div>
                 </div>
 
-                {/* Remove */}
-                <button
-                  className="removeBtn"
-                  onClick={() => removeFromCart(item.id)}
-                >
-                  Remove
-                </button>
-              </div>
+                <div className="cartItemTotal">
+                  {formatPrice(item.pro_price * item.quantity)}
+                </div>
+
+              </article>
+            );
+          })}
+        </section>
+
+        {/* ORDER SUMMARY */}
+        <aside className="cartSummary">
+
+          <h2>Order Summary</h2>
+
+          <div className="summaryDetails">
+
+            <div className="summaryRow">
+              <span>Subtotal</span>
+              <span>{formatPrice(subtotal)}</span>
             </div>
 
-            <div className="itemTotal">
-              ₹{item.pro_price * item.quantity}
+            <div className="summaryRow">
+              <span>Delivery</span>
+              <span className="freeDelivery">Free</span>
             </div>
 
           </div>
-        ))}
-      </div>
 
-      {/* RIGHT - SUMMARY */}
-      <div className="cartSummary">
-        <h3>Order Summary</h3>
+          <div className="summaryTotal">
+            <span>Total Amount</span>
+            <strong>{formatPrice(subtotal)}</strong>
+          </div>
 
-        <div className="summaryRow">
-          <span>Subtotal</span>
-          <span>₹{total}</span>
-        </div>
-
-        <div className="summaryRow">
-          <span>Delivery</span>
-          <span>Free</span>
-        </div>
-
-        <div className="summaryTotal">
-          <span>Total</span>
-          <span>₹{total}</span>
-        </div>
-
-        <button 
+          <button
+            type="button"
             className="checkoutBtn"
             onClick={handleCheckout}
-        >
-          Proceed to Checkout
-        </button>
-      </div>
+            disabled={checkoutLoading}
+          >
+            {checkoutLoading ? (
+              "Preparing Checkout..."
+            ) : (
+              <>
+                Proceed to Checkout
+                <ArrowRight size={17} />
+              </>
+            )}
+          </button>
 
-    </div>
+          <div className="checkoutSecurity">
+            <ShieldCheck size={17} />
+            <span>Secure payment processing</span>
+          </div>
+
+        </aside>
+      </div>
+    </main>
   );
 }
 

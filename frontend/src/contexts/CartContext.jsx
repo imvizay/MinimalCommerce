@@ -1,224 +1,334 @@
-import { createContext, useContext, useState, useEffect,useRef } from "react"
-import { useUserContext } from "./UserContext"
-import { useMutation, useQuery } from "@tanstack/react-query"
-import { loadCartFromDb, saveCartIntoDb,removeCartItemFromDb,updateCartItemQuantity } from "../services/api/users/cart"
 
-export const CartContext = createContext()
+import {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
+
+import { useUserContext } from "./UserContext";
+
+import {
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+
+import {
+  loadCartFromDb,
+  saveCartIntoDb,
+  removeCartItemFromDb,
+  updateCartItemQuantity,
+} from "../services/api/users/cart";
+
+export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([])
-  const [loadingId, setLoadingId] = useState(null)
-  const [loading,setLoading] = useState(true)
-  const debounceRef = useRef({})
+  const [cart, setCart] = useState([]);
+  const [loadingId, setLoadingId] = useState(null);
 
-  const { user } = useUserContext()
-    
-  // Load cart from db
-  const { data, isPending } = useQuery({
-    queryKey: ["cart", user?.id],
+  const debounceRef = useRef({});
+  const queryClient = useQueryClient();
+
+  const { user } = useUserContext();
+
+  const cartQueryKey = ["cart", user?.id];
+
+  // =========================================
+  // FETCH CART
+  // =========================================
+
+  const {
+    data,
+    isPending,
+  } = useQuery({
+    queryKey: cartQueryKey,
     queryFn: loadCartFromDb,
-    enabled: !!user, // only run when user exists
-  })
+    enabled: !!user,
+  });
 
-  // ======== REMOVE CART ITEM DB ==============
-  const cartMutation = useMutation({
-    mutationFn:(id)=>removeCartItemFromDb(id),
-    onSuccess:() => console.log("remove item from cart"),
-    onError:(err)=> console.log("failed to remove cart item",err)
-  })
+  // =========================================
+  // SYNC DATABASE CART WITH LOCAL STATE
+  // =========================================
 
-  // ========= UPDATE CART QTY DB =============
-  const cartQtyMutation = useMutation({
-    mutationFn: ({id,quantity}) => updateCartItemQuantity(id,quantity),
-    onSuccess: () => console.log('updated quantity.'),
-    onError: (err) => console.log('something went wrong',err)
-
-  })
-
-
-  // ====== FETCH/SET DB CART ==========
   useEffect(() => {
     if (user && data) {
-      setCart(data?.cart_items || [])
-      setLoading(false)
+      setCart(data?.cart_items || []);
     }
-    console.log("Context cart:",cart)
-  }, [data, user])
+  }, [data, user]);
 
-  // ======= MERGE GUEST CART INTO DB ========= 
+  // =========================================
+  // MERGE GUEST CART INTO DATABASE
+  // =========================================
+
   useEffect(() => {
     const mergeCart = async () => {
       try {
         if (user) {
-          let guestCart = localStorage.getItem("cart")
+          const storedCart = localStorage.getItem("cart");
 
-          if (guestCart && guestCart !== "undefined") {
-            guestCart = JSON.parse(guestCart)
+          if (
+            storedCart &&
+            storedCart !== "undefined"
+          ) {
+            const guestCart = JSON.parse(storedCart);
 
             for (const item of guestCart) {
               await saveCartIntoDb({
                 product_id: item.id,
                 variant_id: null,
-                quantity: item.quantity || 1, 
-              })
+                quantity: item.quantity || 1,
+              });
             }
 
-            localStorage.removeItem("cart")
+            localStorage.removeItem("cart");
+
+            await queryClient.invalidateQueries({
+              queryKey: cartQueryKey,
+            });
           }
         } else {
-          const storedCart = localStorage.getItem("cart")
+          const storedCart = localStorage.getItem("cart");
 
           if (storedCart && storedCart !== "undefined") {
-            setCart(JSON.parse(storedCart))
+            setCart(JSON.parse(storedCart));
           }
         }
-      } catch (err) {
-        console.log("Error loading cart", err)
+      } catch (error) {
+        console.error("Error merging cart:", error);
       }
-    }
+    };
 
-    mergeCart()
-  }, [user])
+    mergeCart();
+  }, [user]);
 
-  // Sync localStorage only for guest
+  // =========================================
+  // SYNC GUEST CART WITH LOCAL STORAGE
+  // =========================================
+
   useEffect(() => {
     if (!user) {
-      localStorage.setItem("cart", JSON.stringify(cart))
-      setLoading(false)
+      localStorage.setItem("cart", JSON.stringify(cart));
     }
-  }, [user, cart])
+  }, [cart, user]);
 
-  //============== ADD TO CART ================
+  // =========================================
+  // ADD TO CART - OPTIMISTIC UPDATE
+  // =========================================
+
   const addToCart = async (product) => {
-    if (loadingId === product.id) return
-    setLoadingId(product.id)
+    if (loadingId === product.id) return;
 
-    if (user) {
-      try {
-        const data = await saveCartIntoDb({
-          product_id: product.id,
-          variant_id: null,
-          quantity: 1,
-        })
-        
-      } catch (err) {
-        console.log("Failed to add to cart", err)
-      }
+    setLoadingId(product.id);
 
-      setLoadingId(null)
-      return
-    }
+    // Keep a snapshot for rollback.
+    const previousCart = [...cart];
 
-    // Guest cart
+    // Update frontend immediately.
     setCart((prev) => {
-      const existing = prev.find((p) => p.id === product.id)
-
-      if (existing?.quantity >= 10) return prev
+      const existing = prev.find(
+        (item) => item.id === product.id
+      );
 
       if (existing) {
-        return prev.map((p) =>
-          p.id === product.id
-            ? { ...p, quantity: p.quantity + 1 }
-            : p
-        )
-      }
+        if (Number(existing.quantity) >= 10) {
+          return prev;
+        }
 
-      return [...prev, { ...product, quantity: 1 }]
-    })
-
-    setTimeout(() => setLoadingId(null), 300)
-  }
-
-  // ============ REMOVE CART ITEM =================
-  const removeFromCart = (id) => {
-    if(!user){
-      setCart((prev) => prev.filter((item) => item.id !== id))
-    }
-    cartMutation.mutate(id)
-  }
-
-  // =========== UPDATE CART =====================
-  /* implement rollback for cart item quantity where ui shows updated quantity but api failed and that leads data mismatch between frontend and backend  */
-  const updateQty = (productId, delta) => {
-
-      console.log("DELTA",delta)
-
-      let updatedQuantity = 1;
-      let previousQuantity = 1; 
-
-      // OPTIMISTIC UI INSTANT UPDATE
-      setCart( prev => 
-        prev.map( item => {
-
-          if(item.id == productId){
-            previousQuantity = item.quantity
-            updatedQuantity = Math.min(10,Math.max(1,item.quantity + delta))
-            return {
+        return prev.map((item) =>
+          item.id === product.id
+            ? {
               ...item,
-              quantity:updatedQuantity
+              quantity: Number(item.quantity || 1) + 1,
             }
-          }
-          return item
-        })
-      )
-      
-      // upto this point return as user is a guest
-      if(!user) return 
-
-      // clear existing timeout for this cart item
-      if(debounceRef.current[productId]){
-        clearTimeout(debounceRef.current[productId])
+            : item
+        );
       }
 
-      // UPDATE QUANTITY INTO DB
-      debounceRef.current[productId] = setTimeout(() => {
-        cartQtyMutation.mutate(
-          {
-           id: productId,
-           quantity: updatedQuantity,
-          },
-          {
-            onError: () => {
-              // ROLLBACK OPTIMISTIC CHANGES
-              setCart(prev => 
-                prev.map(item => {
-                  if(item.id == productId){
-                    return{
-                      ...item,
-                      quantity:previousQuantity
-                    }
-                  }
-                  return item
-                })
-              )
-            }
-          }
-      )
-      }, 500)
-  }
+      return [
+        ...prev,
+        {
+          ...product,
+          quantity: 1,
+        },
+      ];
+    });
 
-  const totalCartItems = cart?.length ?? 0
+    // Guest cart is already persisted by the localStorage effect.
+    if (!user) {
+      setLoadingId(null);
+      return;
+    }
+
+    try {
+      await saveCartIntoDb({
+        product_id: product.id,
+        variant_id: null,
+        quantity: 1,
+      });
+
+      // Refresh the server cache after successful save.
+      await queryClient.invalidateQueries({
+        queryKey: cartQueryKey,
+      });
+
+    } catch (error) {
+      console.error("Failed to add product to cart:", error);
+
+      // Roll back optimistic update.
+      setCart(previousCart);
+
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  // =========================================
+  // REMOVE CART ITEM
+  // =========================================
+
+  const removeFromCart = async (id) => {
+    const previousCart = [...cart];
+
+    // Update frontend immediately.
+    setCart((prev) =>
+      prev.filter((item) => item.id !== id)
+    );
+
+    // Guest cart needs no API call.
+    if (!user) return;
+
+    try {
+      await removeCartItemFromDb(id);
+
+      await queryClient.invalidateQueries({
+        queryKey: cartQueryKey,
+      });
+
+    } catch (error) {
+      console.error("Failed to remove cart item:", error);
+
+      // Restore previous cart.
+      setCart(previousCart);
+    }
+  };
+
+  // =========================================
+  // UPDATE QUANTITY - OPTIMISTIC + DEBOUNCE
+  // =========================================
+
+  const updateQty = (productId, delta) => {
+    // Save original cart only once during a debounce cycle.
+    if (!debounceRef.current[productId]) {
+      debounceRef.current[productId] = {
+        timer: null,
+        previousCart: [...cart],
+      };
+    }
+
+    const pendingUpdate = debounceRef.current[productId];
+
+    // Immediately update frontend.
+    setCart((prev) =>
+      prev.map((item) => {
+        if (item.id !== productId) return item;
+
+        const updatedQuantity = Math.min(
+          10,
+          Math.max(1, Number(item.quantity || 1) + delta)
+        );
+
+        return {
+          ...item,
+          quantity: updatedQuantity,
+        };
+      })
+    );
+
+    // Guest cart is automatically persisted.
+    if (!user) return;
+
+    // Clear previous debounce timer.
+    if (pendingUpdate.timer) {
+      clearTimeout(pendingUpdate.timer);
+    }
+
+    pendingUpdate.timer = setTimeout(async () => {
+      // Read the latest quantity instead of using a stale closure.
+      const latestItem = cartRef.current.find(
+        (item) => item.id === productId
+      );
+
+      if (!latestItem) {
+        delete debounceRef.current[productId];
+        return;
+      }
+
+      try {
+        await updateCartItemQuantity({
+          id: productId,
+          quantity: latestItem.quantity,
+        });
+
+        await queryClient.invalidateQueries({
+          queryKey: cartQueryKey,
+        });
+
+      } catch (error) {
+        console.error("Failed to update cart quantity:", error);
+
+        setCart(pendingUpdate.previousCart);
+      } finally {
+        delete debounceRef.current[productId];
+      }
+    }, 500);
+  };
+
+  // =========================================
+  // KEEP LATEST CART AVAILABLE TO DEBOUNCE
+  // =========================================
+
+  const cartRef = useRef(cart);
+
+  useEffect(() => {
+    cartRef.current = cart;
+  }, [cart]);
+
+  // =========================================
+  // TOTAL CART ITEMS
+  // =========================================
+
+  const totalCartItems = cart.reduce(
+    (total, item) => total + Number(item.quantity || 1),
+    0
+  );
 
   return (
     <CartContext.Provider
       value={{
-        loading: isPending, 
-        cartLoading:loading,
         cart,
         setCart,
+
+        loading: isPending,
+        cartLoading: isPending,
+
         loadingId,
         totalCartItems,
-        updateQty,
+
         addToCart,
         removeFromCart,
+        updateQty,
       }}
     >
       {children}
     </CartContext.Provider>
-  )
-}
+  );
+};
 
-// Hook
+// =========================================
+// CART HOOK
+// =========================================
+
 export const useCart = () => {
-  return useContext(CartContext)
-}
+  return useContext(CartContext);
+};

@@ -1,84 +1,496 @@
-.ud-pc-container {
-  background: #fff;
-  border-radius: 14px;
-  padding: 16px;
+/* =========================================
+   USER ORDER CARD
+   MINIMALCOMMERCE DESIGN SYSTEM
+========================================= */
+
+.udOrderCard {
+  --order-text: #1c1c1a;
+  --order-muted: #888780;
+  --order-border: #eae9e5;
+  --order-surface: #f7f6f3;
+  --order-accent: #a18b60;
+
+  width: 100%;
+  padding: 20px 22px;
   margin-bottom: 14px;
-  border: 1px solid #eee;
-  transition: 0.2s ease;
+
+  background: #ffffff;
+  border: 1px solid var(--order-border);
+  border-radius: 9px;
+
+  transition: border-color 180ms ease;
 }
 
-.ud-pc-container:hover {
-  box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+.udOrderCard:hover {
+  border-color: #d5d1c7;
 }
 
-.pc-status-and-date {
-  font-size: 13px;
-  margin-bottom: 10px;
+/* =========================================
+   ORDER HEADER
+========================================= */
+
+.udOrderHeader {
   display: flex;
-  gap: 10px;
   align-items: center;
-}
-
-.pc-status {
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 12px;
-  text-transform: capitalize;
-  background: #f5f5f5;
-}
-
-.pc-status.pending {
-  color: #ff8a00;
-  background: #fff3e6;
-}
-
-.pc-status.delivered {
-  color: #2e7d32;
-  background: #e8f5e9;
-}
-
-.pc-information {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
+  gap: 15px;
+
+  padding-bottom: 17px;
+  border-bottom: 1px solid #efeeeb;
 }
 
-.pc-information-left {
+.udOrderReference {
   display: flex;
-  gap: 14px;
+  align-items: center;
+  gap: 9px;
 }
 
-.pc-image img {
-  width: 70px;
-  height: 70px;
-  object-fit: cover;
-  border-radius: 10px;
+.udOrderLabel {
+  color: var(--order-muted);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 1.2px;
 }
 
-.pc-meta h3 {
-  margin: 0;
-  font-size: 15px;
-}
-
-.pc-title {
-  font-size: 14px;
-  color: #555;
-}
-
-.pc-extra {
+.udOrderId {
+  color: var(--order-text);
   font-size: 12px;
-  color: #888;
+  font-weight: 650;
 }
 
-.pc-price {
+/* =========================================
+   STATUS
+========================================= */
+
+.udOrderStatus {
+  min-height: 27px;
+  padding: 0 10px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+
+  border-radius: 4px;
+
+  font-size: 10px;
   font-weight: 600;
-  font-size: 15px;
+  white-space: nowrap;
 }
 
-.pc-information-right button {
-  background: #f5f5f5;
-  border: none;
-  padding: 10px;
+.udStatusDot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
   border-radius: 50%;
+  background: currentColor;
+}
+
+/* Pending */
+
+.udOrderStatus.status-pending {
+  color: #a16b2c;
+  background: #f8f1e7;
+}
+
+/* Processing */
+
+.udOrderStatus.status-processing,
+.udOrderStatus.status-confirmed {
+  color: #55728e;
+  background: #edf2f6;
+}
+
+/* Shipped */
+
+.udOrderStatus.status-shipped,
+.udOrderStatus.status-dispatched {
+  color: #6d6995;
+  background: #f0eff7;
+}
+
+/* Delivered */
+
+.udOrderStatus.status-delivered {
+  color: #527b5a;
+  background: #edf4ed;
+}
+
+/* Cancelled */
+
+.udOrderStatus.status-cancelled,
+.udOrderStatus.status-failed {
+  color: #a65c57;
+  background: #f8eeec;
+}
+
+/* Refunded */
+
+.udOrderStatus.status-refunded {
+  color: #77716a;
+  background: #f0efed;
+}
+
+/* =========================================
+   ORDER BODY
+========================================= */
+
+.udOrderBody {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 20px 0;
+}
+
+.udOrderProduct {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+/* =========================================
+   PRODUCT IMAGE
+========================================= */
+
+.udOrderImage {
+  width: 76px;
+  height: 76px;
+  flex-shrink: 0;
+  overflow: hidden;
+
+  display: grid;
+  place-items: center;
+
+  background: #f5f4f1;
+  border: 1px solid #eeede9;
+  border-radius: 6px;
+}
+
+.udOrderImage img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.udOrderImageFallback {
+  display: grid;
+  place-items: center;
+  color: #aaa69c;
+}
+
+/* =========================================
+   PRODUCT DETAILS
+========================================= */
+
+.udOrderDetails {
+  min-width: 0;
+}
+
+.udOrderProductName {
+  max-width: 360px;
+  margin: 0 0 11px;
+
+  color: var(--order-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: -0.2px;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.udOrderItemCount {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  color: var(--order-muted);
+  font-size: 11px;
+  font-weight: 450;
+}
+
+.udOrderItemCount svg {
+  color: #aaa69c;
+}
+
+/* =========================================
+   PRICE AND ACTION
+========================================= */
+
+.udOrderRight {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  flex-shrink: 0;
+}
+
+.udOrderPriceBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+
+.udOrderPriceLabel {
+  color: var(--order-muted);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.udOrderPrice {
+  color: var(--order-text);
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* =========================================
+   VIEW BUTTON
+========================================= */
+
+.udOrderViewButton {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  color: #4d4b45;
+  background: #f7f6f3;
+  border: 1px solid #eae9e5;
+  border-radius: 50%;
+
   cursor: pointer;
+  transition: color 180ms ease, background 180ms ease,
+    border-color 180ms ease;
+}
+
+.udOrderViewButton:hover {
+  color: #ffffff;
+  background: #1c1c1a;
+  border-color: #1c1c1a;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.udOrderFooter {
+  min-height: 37px;
+  padding-top: 13px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  border-top: 1px solid #efeeeb;
+}
+
+.udOrderFooter>span {
+  color: #aaa69c;
+  font-size: 10px;
+}
+
+.udOrderDetailsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 0;
+
+  color: #665d4d;
+  background: transparent;
+  border: none;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: color 160ms ease;
+}
+
+.udOrderDetailsLink:hover {
+  color: #171715;
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 768px) {
+  .udOrderCard {
+    padding: 18px;
+  }
+
+  .udOrderBody {
+    gap: 14px;
+  }
+
+  .udOrderProduct {
+    gap: 13px;
+  }
+
+  .udOrderImage {
+    width: 68px;
+    height: 68px;
+  }
+
+  .udOrderRight {
+    gap: 12px;
+  }
+
+  .udOrderPrice {
+    font-size: 15px;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 520px) {
+  .udOrderCard {
+    padding: 15px;
+    margin-bottom: 12px;
+    border-radius: 7px;
+  }
+
+  .udOrderHeader {
+    padding-bottom: 14px;
+  }
+
+  .udOrderLabel {
+    font-size: 8px;
+    letter-spacing: 0.8px;
+  }
+
+  .udOrderStatus {
+    min-height: 25px;
+    padding: 0 8px;
+    font-size: 9px;
+  }
+
+  .udOrderBody {
+    align-items: flex-start;
+    padding: 17px 0;
+  }
+
+  .udOrderProduct {
+    gap: 11px;
+  }
+
+  .udOrderImage {
+    width: 60px;
+    height: 60px;
+  }
+
+  .udOrderProductName {
+    font-size: 12px;
+    margin-bottom: 8px;
+  }
+
+  .udOrderItemCount {
+    font-size: 10px;
+  }
+
+  .udOrderRight {
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 12px;
+  }
+
+  .udOrderPriceBlock {
+    gap: 5px;
+  }
+
+  .udOrderPriceLabel {
+    font-size: 8px;
+  }
+
+  .udOrderPrice {
+    font-size: 14px;
+  }
+
+  .udOrderViewButton {
+    width: 33px;
+    height: 33px;
+  }
+
+  .udOrderViewButton svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .udOrderFooter {
+    min-height: 32px;
+    padding-top: 11px;
+  }
+
+  .udOrderFooter>span {
+    font-size: 9px;
+  }
+
+  .udOrderDetailsLink {
+    font-size: 10px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .udOrderCard {
+    padding: 12px;
+  }
+
+  .udOrderProduct {
+    gap: 9px;
+  }
+
+  .udOrderImage {
+    width: 52px;
+    height: 52px;
+  }
+
+  .udOrderProductName {
+    font-size: 11px;
+  }
+
+  .udOrderRight {
+    gap: 9px;
+  }
+
+  .udOrderPrice {
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+.udOrderViewButton:focus-visible,
+.udOrderDetailsLink:focus-visible {
+  outline: 2px solid #a18b60;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .udOrderCard *,
+  .udOrderCard {
+    transition: none;
+  }
 }

@@ -1,222 +1,282 @@
-/* =========================
-   FOOTER
-========================= */
+/* ==========================================
+   FOOTER DESIGN SYSTEM
+========================================== */
 
-#footer{
-    position: relative;
+.siteFooter {
+    --footer-bg: #191919;
+    --footer-text: #ffffff;
+    --footer-muted: #a0a0a0;
+    --footer-border: #353535;
 
-    overflow: hidden;
-
-    /* margin-top: 50px; */
-
-    padding:
-    80px 8% 24px;
-
-    background:
-    linear-gradient(
-        to bottom,
-        #050505,
-        #0d0d0d
-    );
-
-    border-top:
-    1px solid rgba(255,255,255,0.06);
+    width: 100%;
+    background: var(--footer-bg);
+    color: var(--footer-text);
 }
 
-/* =========================
-   GLOW
-========================= */
+/* ==========================================
+   CONTAINER
+========================================== */
 
-.footerGlow{
-    position: absolute;
-
-    width: 450px;
-    height: 450px;
-
-    top: -180px;
-    right: -120px;
-
-    background:
-    radial-gradient(
-        circle,
-        rgba(59,130,246,0.10),
-        transparent 70%
-    );
-
-    filter: blur(100px);
-
-    pointer-events: none;
+.footerContainer {
+    width: min(100% - 100px, 1400px);
+    margin: 0 auto;
+    padding-top: 70px;
 }
 
-/* =========================
-   GRID
-========================= */
+/* ==========================================
+   MAIN FOOTER
+========================================== */
 
-.footerGrid{
-    position: relative;
-
-    z-index: 2;
-
-    display: flex;
-
-    justify-content: space-between;
-
-    gap: 80px;
-
-    align-items: flex-start;
+.footerMain {
+    display: grid;
+    grid-template-columns: 1.7fr 0.8fr 1fr 1.2fr;
+    gap: 55px;
+    padding-bottom: 65px;
 }
 
-/* =========================
+/* ==========================================
    BRAND
-========================= */
+========================================== */
 
-.footerBrand{
-    max-width: 500px;
+.footerBrand {
+    max-width: 340px;
 }
 
-.footerBrand h2{
-    font-size: 42px;
+.footerLogo {
+    display: inline-block;
 
-    color: white;
+    color: #ffffff;
+    text-decoration: none;
 
-    font-family:
-    'Playfair Display',
-    serif;
-
-    margin-bottom: 18px;
+    font-size: 27px;
+    font-weight: 700;
+    letter-spacing: -1px;
 }
 
-.footerBrand p{
-    color: #8b8b8b;
+.footerLogo span {
+    color: #a9a9a9;
+}
 
-    font-size: 15px;
+.footerDescription {
+    max-width: 310px;
+    margin: 18px 0 0;
 
+    color: var(--footer-muted);
+
+    font-size: 13px;
     line-height: 1.9;
 }
 
-/* =========================
-   LINKS
-========================= */
+/* ==========================================
+   FOOTER COLUMNS
+========================================== */
 
-.footerLinks{
+.footerColumn {
     display: flex;
-
     flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+}
 
+.footerColumn h3 {
+    margin: 4px 0 0;
+
+    color: #ffffff;
+
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+/* ==========================================
+   NAVIGATION LINKS
+========================================== */
+
+.footerColumn nav {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 14px;
 }
 
-.footerLinks h4{
-    color: white;
+.footerColumn nav a {
+    color: var(--footer-muted);
 
-    font-size: 22px;
-
-    margin-bottom: 10px;
-
-    font-family:
-    'Playfair Display',
-    serif;
-}
-
-.footerLinks a{
-    color: #8b8b8b;
-
+    font-size: 13px;
     text-decoration: none;
-
-    font-size: 15px;
-
-    transition: all 0.3s ease;
+    line-height: 1.5;
 }
 
-/* HOVER */
-.footerLinks a:hover{
-    color: white;
+/* ==========================================
+   CONTACT
+========================================== */
 
-    transform: translateX(4px);
+.footerContact {
+    gap: 20px;
 }
 
-/* =========================
-   BOTTOM
-========================= */
+.footerContactItem {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 
-.footerBottom{
-    margin-top: 60px;
+    color: var(--footer-muted);
 
-    padding-top: 22px;
+    font-size: 12px;
+    text-decoration: none;
+    line-height: 1.5;
+}
 
-    border-top:
-    1px solid rgba(255,255,255,0.08);
+.footerContactItem svg {
+    flex-shrink: 0;
+    color: #a0a0a0;
+}
+
+/* ==========================================
+   BOTTOM FOOTER
+========================================== */
+
+.footerBottom {
+    min-height: 75px;
 
     display: flex;
-
+    align-items: center;
     justify-content: space-between;
+    gap: 20px;
 
-    align-items: center;
-
-    flex-wrap: wrap;
-
-    gap: 18px;
+    border-top: 1px solid var(--footer-border);
 }
 
-/* CONTACT */
-.businessContact,
-.businessEmail{
+.footerBottom p {
+    margin: 0;
+
+    color: #858585;
+
+    font-size: 11px;
+}
+
+.footerTagline {
+    letter-spacing: 0.2px;
+}
+
+/* BACK TO TOP */
+
+.backToTop {
     display: flex;
-
     align-items: center;
+    gap: 7px;
 
-    gap: 8px;
+    color: #d0d0d0;
 
-    color: #6b7280;
-
-    font-size: 14px;
-}
-
-.businessContact span,
-.businessEmail span{
-    color: #9ca3af;
-}
-
-/* LINKS */
-.businessContact a,
-.businessEmail a{
-    color: white;
-
+    font-size: 11px;
     text-decoration: none;
-
-    transition: 0.3s ease;
 }
 
-/* HOVER */
-.businessContact a:hover,
-.businessEmail a:hover{
-    color: #60a5fa;
-}
-
-/* =========================
+/* ==========================================
    RESPONSIVE
-========================= */
+========================================== */
 
-@media (max-width:768px){
+@media (max-width: 1050px) {
 
-    #footer{
-        padding:
-        60px 24px 24px;
-    }
-
-    .footerGrid{
-        flex-direction: column;
-
+    .footerMain {
+        grid-template-columns: 1.4fr 1fr 1fr;
         gap: 40px;
     }
 
-    .footerBrand h2{
-        font-size: 34px;
+    .footerContact {
+        grid-column: 1 / -1;
     }
 
-    .footerBottom{
+}
+
+@media (max-width: 650px) {
+
+    .footerContainer {
+        width: calc(100% - 40px);
+        padding-top: 45px;
+    }
+
+    .footerMain {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 38px 22px;
+        padding-bottom: 40px;
+    }
+
+    .footerBrand {
+        grid-column: 1 / -1;
+        max-width: 100%;
+    }
+
+    .footerLogo {
+        font-size: 24px;
+    }
+
+    .footerDescription {
+        max-width: 340px;
+        margin-top: 12px;
+        font-size: 12px;
+    }
+
+    .footerColumn {
+        gap: 16px;
+    }
+
+    .footerColumn h3 {
+        font-size: 11px;
+    }
+
+    .footerColumn nav {
+        gap: 12px;
+    }
+
+    .footerColumn nav a {
+        font-size: 12px;
+    }
+
+    .footerContact {
+        grid-column: 1 / -1;
+    }
+
+    .footerBottom {
+        min-height: auto;
+        padding: 22px 0;
+
+        display: flex;
         flex-direction: column;
-
         align-items: flex-start;
+        gap: 15px;
     }
+
+}
+
+@media (max-width: 360px) {
+
+    .footerContainer {
+        width: calc(100% - 30px);
+    }
+
+    .footerMain {
+        gap: 30px 15px;
+    }
+
+    .footerLogo {
+        font-size: 21px;
+    }
+
+    .footerContactItem {
+        font-size: 11px;
+    }
+
+}
+
+/* ==========================================
+   ACCESSIBILITY
+========================================== */
+
+.footerColumn a:focus-visible,
+.footerLogo:focus-visible,
+.backToTop:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
 }
