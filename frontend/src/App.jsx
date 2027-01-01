@@ -3,9 +3,6 @@ import React from 'react'
 // routes components
 import { Routes,Route } from 'react-router-dom'
 
-// route components
-import Navbar from '@components/common/Navbar'
-
 // forms
 import Login from '@components/forms/Login'
 import Signup from '@components/forms/Register'
@@ -28,6 +25,10 @@ import AdminProducts from '@pages/admin_pages/Products'
 import Payments from '@pages/admin_pages/Payments'
 import AdminOrderDetail from '@pages/admin_pages/AdminOrderDetail'
 import ProductCreation from './pages/admin_pages/ProductCreation'
+import AboutUs from './pages/about/Aboutus'
+import PrivacyPolicy from './pages/privacypolicy/PrivacyPolicy'
+import TermsConditions from './pages/termsconditions/TermsConditions'
+import NotFound from './pages/notfound/NotFound'
 
 
 function App() {
@@ -41,6 +42,11 @@ function App() {
         <Route path='login' element={<Login/>}/>
         <Route path='signup' element={<Signup/>}/>
         <Route path='cart' element={<Cart/>}></Route>
+        <Route path='about' element={<AboutUs/>}/>
+        <Route path='privacy-policy' element={<PrivacyPolicy/>}/>
+        <Route path='terms' element={<TermsConditions/>}/>
+        <Route path='*' element={<NotFound/>}/>
+
       </Route>
 
 

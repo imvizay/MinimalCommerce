@@ -1,90 +1,72 @@
+
 import React from "react";
-import "@assets/css/products/product_display_card.css"
+import "@assets/css/products/product_display_card.css";
 
-
-// useCart hook
 import { useCart } from "@contexts/CartContext";
-import { useUserContext } from "@contexts/UserContext";
-
-// query fn
-import { useMutation } from "@tanstack/react-query";
-
-// service api
-import { saveCartIntoDb } from "@services/api/users/cart";
 
 function ProductCard({ product }) {
-  const { user } = useUserContext()
-  const{loadingId, addToCart } = useCart()
- 
+    const { loadingId, addToCart } = useCart();
 
-  return (
-      <div className="productCard">
+    const isAdding = loadingId === product.id;
 
-      <div className="productImageWrapper">
+    const image = product?.images?.[0]?.image;
 
-          <img
-            src={product?.images[0]?.image || ""}
-            alt={product.pro_name}
-          />
+    return (
+        <article className="productCard">
 
-          <div className="productOverlay"></div>
+            {/* PRODUCT IMAGE */}
+            <div className="productImageWrapper">
 
-          <div className="productMeta">
+                <img
+                    src={image || "/placeholder-product.png"}
+                    alt={product.pro_name}
+                    className="productImage"
+                    loading="lazy"
+                />
 
-              <div className="productTop">
+                {product?.category?.name && (
+                    <span className="productCategory">
+                        {product.category.name}
+                    </span>
+                )}
 
-                  <span className="productCategory">
-                      {product.category.name || "Premium Collection"}
-                  </span>
+            </div>
 
-                  <button className="wishlistBtn">
-                      ♡
-                  </button>
+            {/* PRODUCT INFORMATION */}
+            <div className="productInfo">
 
-              </div>
+                <h3 className="productTitle">
+                    {product.pro_name}
+                </h3>
 
-              <div className="productBottom">
+                <div className="productPricing">
 
-                  <div className="productText">
+                    <span className="currentPrice">
+                        ₹{Number(product.pro_price).toLocaleString("en-IN")}
+                    </span>
 
-                      <h3 className="productTitle">
-                          {product.pro_name}
-                      </h3>
+                    {product.originalPrice && (
+                        <span className="oldPrice">
+                            ₹{Number(product.originalPrice).toLocaleString("en-IN")}
+                        </span>
+                    )}
 
-                      <div className="productPrice">
+                </div>
 
-                          <span className="currentPrice">
-                              ₹{product.pro_price}
-                          </span>
+                {/* ADD TO CART */}
+                <button
+                    type="button"
+                    className="addToCartBtn"
+                    onClick={() => addToCart(product)}
+                    disabled={isAdding}
+                >
+                    {isAdding ? "Adding..." : "Add to Cart"}
+                </button>
 
-                          {product.originalPrice && (
-                              <span className="oldPrice">
-                                  ₹{product.originalPrice}
-                              </span>
-                          )}
+            </div>
 
-                      </div>
-
-                  </div>
-
-                  <button
-                      className="addToCartBtn"
-                      onClick={() => addToCart(product)}
-                      disabled={loadingId == product.id}
-                  >
-                      {loadingId == product.id
-                        ? "Adding..."
-                        : "Add To Cart"}
-                  </button>
-
-              </div>
-
-          </div>
-
-      </div>
-
-  </div>
-  )
+        </article>
+    );
 }
 
-export default ProductCard
+export default ProductCard;

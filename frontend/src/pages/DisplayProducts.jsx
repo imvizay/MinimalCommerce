@@ -1,194 +1,243 @@
-import "@assets/css/products/product_list.css";
-import { useEffect, useState } from 'react';
-import ProductCard from '@components/cards/ProductDisplayCard';
-import { useQuery } from '@tanstack/react-query';
-import { loadCategories, loadProducts } from '@services/api/products/products';
-import { useSearchParams } from 'react-router-dom'
 
-// category icon handler
+import "@assets/css/products/product_list.css";
+
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "react-router-dom";
+import { ShoppingBag, SlidersHorizontal } from "lucide-react";
+
+import ProductCard from "@components/cards/ProductDisplayCard";
+import { loadCategories, loadProducts } from "@services/api/products/products";
 import { getCategoryData } from "@utils/categoryfilters";
-import { ShoppingBag } from "lucide-react";
 
 function DisplayProducts() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [showFilters, setShowFilters] = useState(false);
 
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [showFilters, setShowFilters] = useState(false)
+  const activeCat = searchParams.get("category") || "1";
+  const activePrice = searchParams.get("price") || "";
 
-  const activeCat = searchParams.get('category') || 1
-  const price = searchParams.get('price') || null 
-
-  const { data: categoryList } = useQuery({
-    queryKey: ['category'],
+  const { data: categoryList = [] } = useQuery({
+    queryKey: ["categories"],
     queryFn: loadCategories,
-    staleTime: 1000 * 60 * 60 * 24// 1 day cache
-  })
+    staleTime: 1000 * 60 * 60 * 24,
+  });
 
   const filters = {
     category: Number(activeCat),
-    price: price ?? null
-  }
+    price: activePrice || null,
+  };
 
-  const { data: productsList,isLoading:productsLoading } = useQuery({
-    queryKey: ['products', filters],
-    queryFn: () => loadProducts(filters)
-  })
+  const {
+    data: productsList = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["products", filters],
+    queryFn: () => loadProducts(filters),
+  });
 
+  const updateFilter = (key, value) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
 
-  const handleFilterCategory = (id) => {
-    setSearchParams(prev => {
-      prev.set("category", id)
-      return prev
-    })
-  }
+      if (value) {
+        next.set(key, value);
+      } else {
+        next.delete(key);
+      }
 
-  const handlePriceFilter = (e) => {
-    let price = e.target.dataset.price
-    if (price.includes("₹")) price = price.replace("₹", "")
+      return next;
+    });
+  };
 
-    setSearchParams(prev => {
-      prev.set("price", price)
-      return prev
-    })
-  }
-
-  
+  const priceOptions = [
+    { label: "Low to High", value: "low - high" },
+    { label: "High to Low", value: "high - low" },
+    { label: "Above ₹5,000", value: "above ₹5000" },
+    { label: "Above ₹10,000", value: "above ₹10000" },
+  ];
 
   return (
-      <div className="displayLayout">
+    <main className="displayLayout">
 
-        <div className="heroSection">
-          <img src="/minimalcommerce_icon2.jpg" alt="" />
+      {/* HERO */}
+      <section className="heroSection">
+        <img
+          className="heroImage"
+          src="/minimalcommerce_icon2.jpg"
+          alt="MinimalCommerce fashion collection"
+        />
 
-          <div className="heroSectionMetaData">
+        <div className="heroOverlay" />
 
-            <div className="heroSectionSlogan">
-                <span className="look-better">Look Better.</span>
-                <span className="live">
-                  Live <span className="better">Better.</span>
-                </span>
+        <div className="heroContent">
+          <span className="heroEyebrow">THE EVERYDAY COLLECTION</span>
+
+          <h1 className="heroTitle">
+            Look Better.
+            <span>Live Better.</span>
+          </h1>
+
+          <p className="heroDescription">
+            Thoughtfully selected essentials for your everyday style.
+          </p>
+        </div>
+      </section>
+
+      {/* SHOP CONTENT */}
+      <section className="shopSection" id="products">
+
+        {/* CATEGORY NAVIGATION */}
+        <div className="categorySection">
+          <div className="sectionHeading">
+            <div>
+              <span className="sectionEyebrow">EXPLORE</span>
+              <h2>Shop by Category</h2>
             </div>
+          </div>
+
+          <div className="categoryList">
+            {categoryList.map((category) => {
+              const categoryData = getCategoryData(category.slug);
+              const CategoryIcon = categoryData?.icon;
+              const isActive = String(category.id) === activeCat;
+
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  className={`categoryItem ${isActive ? "categoryActive" : ""
+                    }`}
+                  onClick={() =>
+                    updateFilter("category", String(category.id))
+                  }
+                  aria-pressed={isActive}
+                >
+                  {CategoryIcon && <CategoryIcon size={19} strokeWidth={1.7} />}
+
+                  <span>{category.slug.replaceAll("-", " ")}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
-      
-        {/* FILTER SECTION */}
-        <aside className="filters">
-      
-          {/* Category */}
-          <div className="filter">
-            {/* <h4>Categories:-</h4> */}
-            <div  className="fil-options">
-              {categoryList?.map((el) =>{
-                const categoryData = getCategoryData(el.slug)
-                return (
-               <div 
-                key={el.id}
-                onClick={()=>handleFilterCategory(el.id)}
-                className="fil-box" 
-              >
-                  <div className="fil-icon">
-                    <span className={`${activeCat == el.id ? "fil-active" : ""}`}>
-                      {<categoryData.icon/>}
-                      </span>
-                  </div>
-                 <button>
-                  {el.slug}
-                </button>
-               </div>
-              )
-            })}
+
+        {/* PRODUCT SECTION */}
+        <section className="productSection">
+
+          <div className="productToolbar">
+
+            <div className="productHeading">
+              <span className="sectionEyebrow">THE COLLECTION</span>
+              <h2>Our Products</h2>
+              {!isLoading && (
+                <span className="productCount">
+                  {productsList.length} Products
+                </span>
+              )}
             </div>
+
+            <button
+              type="button"
+              className={`filterToggle ${showFilters ? "filterToggleActive" : ""
+                }`}
+              onClick={() => setShowFilters((prev) => !prev)}
+              aria-expanded={showFilters}
+            >
+              <SlidersHorizontal size={16} />
+              <span>Sort & Filter</span>
+            </button>
+
           </div>
-            
-          {/* Price */}
-          <div className="filters">
-          
-            <div className="filter" onClick={handlePriceFilter} >
-              {/* <h4>Price:-</h4> */}
-              <div className="fil-options">
-              {['low - high', 'high - low','above ₹5000','above ₹10000'].map((el,index)=>(
-                <button
-                  key={index}
-                  data-price={el}
-                  className={`fil-price-btn ${price == el ? 'fil-active' : ''}`}
-                >
-                  {el}
-                </button>
-              ))}
+
+          {/* PRICE FILTER */}
+          {showFilters && (
+            <div className="priceFilter">
+              <span className="filterLabel">SORT BY PRICE</span>
+
+              <div className="priceOptions">
+                {priceOptions.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    className={`priceOption ${activePrice === option.value ? "priceActive" : ""
+                      }`}
+                    onClick={() =>
+                      updateFilter(
+                        "price",
+                        activePrice === option.value ? "" : option.value
+                      )
+                    }
+                    aria-pressed={activePrice === option.value}
+                  >
+                    {option.label}
+                  </button>
+                ))}
               </div>
             </div>
-          </div>
-            
-        </aside>
-            
-        {/* PRODUCTS */}
-        <section id="products" className="products">
-      
-          <div className="p-header">
-            <h2>All Products </h2>
-            <span className="p-count">{productsList?.length || 0}</span>
-          </div>
-          
+          )}
 
-          {/* PRODUCTS LIST SECTION */}
+          {/* PRODUCTS */}
           <div
-            className={`products-list ${
-              !productsLoading && productsList?.length === 0  ? "emptyStateActive"  : ""}`}
+            className={`productsList ${!isLoading && !isError && productsList.length === 0
+                ? "productsEmpty"
+                : ""
+              }`}
           >
-        
-           {productsLoading ? (
-            
+            {isLoading ? (
               <ProductsLoader />
-            
-            ) : productsList?.length > 0 ? (
-            
-              productsList.map(product => (
-              
-                <ProductCard key={product.id} product={product} />
-              
-              ))
-            
-            ) : (
-            
+            ) : isError ? (
               <div className="emptyState">
-              
-                <span> <ShoppingBag /> </span>
-            
-                <h3>No Products Found</h3>
-            
-                <p> Try changing filters or explore another category. </p>
-            
+                <h3>Unable to load products</h3>
+                <p>Please try again in a moment.</p>
               </div>
+            ) : productsList.length > 0 ? (
+              productsList.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))
+            ) : (
+              <div className="emptyState">
+                <ShoppingBag size={35} strokeWidth={1.4} />
 
+                <h3>No Products Found</h3>
+
+                <p>
+                  We couldn't find anything matching your selection.
+                  Try exploring another category.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchParams((previous) => {
+                      const next = new URLSearchParams(previous);
+                      next.delete("price");
+                      return next;
+                    });
+                  }}
+                >
+                  Clear price filter
+                </button>
+              </div>
             )}
-
           </div>
-          
-          
-          
+
         </section>
-      </div>
-    )
+      </section>
+    </main>
+  );
 }
 
-export default DisplayProducts
+export default DisplayProducts;
 
 
-
-const ProductsLoader = () => {
-
-  
+// PRODUCT LOADER
+function ProductsLoader() {
   return (
-
-    <div className="simple-loader-wrapper">
-
-      <div className="loader-spinner"></div>
-
-      <h3>Loading Products...</h3>
-
-      <p>Please wait while we fetch products</p>
-
+    <div className="productsLoader">
+      <div className="loaderSpinner" />
+      <p>Loading collection...</p>
     </div>
-
-  )
-
-} 
+  );
+}

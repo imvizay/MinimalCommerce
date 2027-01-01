@@ -29,6 +29,7 @@ urlpatterns = [
     path('api/userdashboard/',include('apps.payments.urls')),
 
     # admin
-    path('api/admin/',include('apps.orders.urls'))
+    path('api/admin/',include('apps.orders.urls')),
+    path('api/',include(product_router.urls))
 
 ] + static(settings.MEDIA_URL, document_root = settings.MEDIA_ROOT)

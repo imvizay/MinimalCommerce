@@ -1,32 +1,24 @@
-import { Outlet } from "react-router-dom"
-import { useState } from "react"
-import '@assets/css/admindashboard/admindashboard.css'
-import AdminSidebar from "@components/common/admindashboard/AdminSidebar"
-import AdminTopbar from "@components/common/admindashboard/AdminTopbar"
+
+import { Outlet } from "react-router-dom";
+import { useState } from "react";
+
+import "@assets/css/admindashboard/admindashboard.css";
+import AdminSidebar from "@components/common/admindashboard/AdminSidebar";
 
 function Admindasboard() {
-
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false);
 
   return (
     <div className="admin-layout">
-
-      {/* Sidebar becomes drawer */}
       <AdminSidebar open={open} setOpen={setOpen} />
 
-      <div className="admin-main">
-
-        {/* Topbar always visible */}
-        <AdminTopbar setOpen={setOpen} />
-
+      <main className="admin-main">
         <div className="admin-content">
           <Outlet />
         </div>
-
-      </div>
-
+      </main>
     </div>
-  )
+  );
 }
 
-export default Admindasboard
+export default Admindasboard;
